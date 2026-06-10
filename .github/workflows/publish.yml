@@ -1,0 +1,31 @@
+name: Publish
+
+# Publishes to PyPI on a version tag via OIDC trusted publishing — no tokens.
+# pypa/gh-action-pypi-publish attaches PEP 740 provenance attestations by default.
+#
+# One-time setup on pypi.org: add a "pending publisher" for project
+# `tiden-telemetry` → owner `qase-tms`, repo `tiden-telemetry-python`,
+# workflow `publish.yml` (leave environment empty). The first tag then creates
+# the project automatically.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # OIDC -> PyPI trusted publishing (+ attestations)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install build
+      - run: python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
